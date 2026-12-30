@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.ruff_cache/
+.pytest_cache/
+build/
+dist/
+.DS_Store
+.env*
+!/.env.example
+
+# Keep local inputs and reports out of source control.
+local/
+*.jsonl
+!shadow_ai/examples/events.jsonl
