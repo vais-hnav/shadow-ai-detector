@@ -1,0 +1,10 @@
+{"id":"e01","at":"2026-03-10T09:00:00Z","actor":"sam","host":"chatgpt.com","action":"visit"}
+{"id":"e02","at":"2026-03-10T09:01:00Z","actor":"sam","host":"chatgpt.com","workspace":"oak-managed","action":"prompt","outcome":"sent","labels":[]}
+{"id":"e03","at":"2026-03-10T09:02:00Z","actor":"sam","host":"chatgpt.com","workspace":"personal","action":"upload","outcome":"sent","labels":["confidential"]}
+{"id":"e04","at":"2026-03-10T09:03:00Z","actor":"sam","host":"chatgpt.com","workspace":"oak-managed","action":"upload","outcome":"sent","labels":["confidential"]}
+{"id":"e05","at":"2026-03-10T09:04:00Z","actor":"jo","host":"claude.ai","action":"upload","outcome":"blocked","labels":["confidential"]}
+{"id":"e06","at":"2026-03-10T09:05:00Z","actor":"jo","host":"claude.ai","action":"prompt","outcome":"sent","labels":[]}
+{"id":"e07","at":"2026-03-10T09:06:00Z","actor":"jo","host":"api.openai.com","team":"engineering","workspace":"oak-platform","action":"api_call","outcome":"sent","text":"Send the summary to robin@example.invalid"}
+{"id":"e08","at":"2026-03-10T09:07:00Z","actor":"lee","host":"chatgpt.com","action":"prompt","outcome":"sent"}
+{"id":"e09","at":"2026-03-10T09:08:00Z","actor":"lee","host":"assistant.example","ai":true,"action":"prompt","outcome":"unknown","labels":["personal_data"]}
+{"id":"e10","at":"2026-03-10T09:09:00Z","actor":"lee","host":"chatgpt.com.example","action":"visit"}

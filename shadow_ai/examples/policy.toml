@@ -1,0 +1,41 @@
+# Fictional approvals for Oak. Replace them before reviewing real activity.
+version = 1
+
+[tools.chatgpt]
+hosts = ["chatgpt.com"]
+approved = true
+workspaces = ["oak-managed"]
+
+[tools.openai-api]
+hosts = ["api.openai.com"]
+approved = true
+teams = ["engineering"]
+workspaces = ["oak-platform"]
+
+[tools.claude]
+hosts = ["claude.ai"]
+approved = false
+
+[tools.anthropic-api]
+hosts = ["api.anthropic.com"]
+approved = false
+
+[tools.gemini]
+hosts = ["gemini.google.com"]
+approved = false
+
+[tools.gemini-api]
+hosts = ["generativelanguage.googleapis.com"]
+approved = false
+
+[tools.perplexity]
+hosts = ["perplexity.ai", "www.perplexity.ai"]
+approved = false
+
+[tools.perplexity-api]
+hosts = ["api.perplexity.ai"]
+approved = false
+
+[tools.copilot]
+hosts = ["copilot.microsoft.com", "copilot.com"]
+approved = false
