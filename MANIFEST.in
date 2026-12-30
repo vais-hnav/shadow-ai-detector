@@ -1,0 +1,2 @@
+include HOW_IT_WORKS.md
+include tests/__init__.py

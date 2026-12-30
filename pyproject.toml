@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shadow-ai-detector"
+version = "0.1.0"
+description = "Review AI tool use and sensitive submissions in organization activity logs."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+shadow-ai = "shadow_ai.cli:main"
+
+[tool.setuptools]
+packages = ["shadow_ai"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+shadow_ai = ["examples/policy.toml", "examples/events.jsonl"]
+
+[tool.ruff]
+line-length = 96
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
