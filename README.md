@@ -1,5 +1,21 @@
 # Shadow AI Detector
 
+## Explain findings from real activity
+
+Use Python 3.12+. Copy [`.env.example`](.env.example) to `.env` if you don't have one yet. Set `GEMINI_API_KEY` for `AI_MODEL=gemini/gemini-3.5-flash-lite` or [choose another provider](#run-the-live-demo). Keep the key private.
+
+Start with `python3 -m shadow_ai demo` to check the model connection using fictional counts. For your [own policy and normalized events](#review-your-logs), review the local findings first when deciding whether aggregate information can be shared.
+
+```sh
+python3 -m shadow_ai explain local/events.jsonl --policy local/policy.toml --json --allow-hosted
+```
+
+Only numerical counts for sends, blocks, unknown outcomes, approvals, potential exposures and overlaps go to the model. Event rows, prompts, tool names, actor aliases and policy details stay local. The JSON report adds `model_explanation`. Severity and exit thresholds come from local rules. Use `scan` for a fully offline review.
+
+A Python host can call `shadow_ai.explain(report, allow_hosted=True)` after `scan` or `scan_jsonl`. Leave `allow_hosted` false for a trusted local endpoint. The model's advice cannot change the report.
+
+## Review the model request itself
+
 **Ask a model to review AI usage. Will the detector flag the reviewer itself?**
 
 Run the live demo to make one real model request. The detector checks the outgoing prompt and the destination against a fictional company's policy. You see the reply, the decision about that call and the evidence behind the original report.

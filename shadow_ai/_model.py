@@ -20,6 +20,10 @@ class ModelError(Exception):
     """CLI-safe failure. Never include a key, prompt or provider response."""
 
 
+class ConsentRequired(ModelError):
+    """A real input would leave the host without explicit permission."""
+
+
 @dataclass(frozen=True, repr=False)
 class Completion:
     provider: str
@@ -87,7 +91,7 @@ def request_completion(prompt: str, *, allow_hosted: bool = False) -> Completion
         ):
             raise ModelError("Use an HTTPS API base or HTTP on loopback only.")
         if not local and allow_hosted is not True:
-            raise ModelError("Hosted model disabled. Explicitly allow hosted processing.")
+            raise ConsentRequired("Hosted model disabled. Explicitly allow hosted processing.")
         if len(prompt.encode("utf-8")) > 131_072:
             raise ModelError("Model input exceeds 128 KiB.")
         transport = HTTPSConnection if url.scheme == "https" else HTTPConnection

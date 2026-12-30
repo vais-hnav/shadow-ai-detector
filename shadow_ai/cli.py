@@ -9,6 +9,7 @@ from . import InputError, Observation, Policy, Report, scan_jsonl
 from ._model import ModelError
 from .demo import EXAMPLES, LiveReview, run_demo
 from .detector import SEVERITIES
+from .explanation import explain
 
 _REASONS = {
     "team_denied": "team outside approval",
@@ -128,18 +129,23 @@ def main(argv: list[str] | None = None) -> int:
     )
     demo.add_argument("--live", action="store_true", help=argparse.SUPPRESS)
     commands.add_parser("example-policy", help="print the fictional TOML policy")
-    scan = commands.add_parser(
-        "scan", allow_abbrev=False, help="review normalized JSON Lines activity"
+    analysis = commands.add_parser(
+        "explain", allow_abbrev=False, help="model explanation of aggregate findings"
     )
-    scan.add_argument("events", help="UTF-8 JSONL file or - for stdin")
-    scan.add_argument("--policy", type=Path, required=True, help="organization TOML policy")
-    scan.add_argument(
-        "--inspect-text", action="store_true", help="allow local inspection of text fields"
-    )
-    scan.add_argument(
-        "--fail-on", choices=SEVERITIES[1:], help="exit 1 for findings at or above this level"
-    )
-    for command in (demo, scan):
+    analysis.add_argument("--allow-hosted", action="store_true", help="send only counts")
+    scan = commands.add_parser("scan", allow_abbrev=False, help="offline review")
+    for command in (analysis, scan):
+        command.add_argument("events", help="UTF-8 JSONL file or - for stdin")
+        command.add_argument(
+            "--policy", type=Path, required=True, help="organization TOML policy"
+        )
+        command.add_argument(
+            "--inspect-text", action="store_true", help="allow local inspection of text fields"
+        )
+        command.add_argument(
+            "--fail-on", choices=SEVERITIES[1:], help="exit 1 at or above this severity"
+        )
+    for command in (demo, scan, analysis):
         command.add_argument(
             "--json", action="store_true", help="include all AI activity as JSON"
         )
@@ -159,11 +165,22 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(str(error))
     except OSError:
         parser.error("could not read policy or activity file")
+    explanation = None
+    if args.command == "explain":
+        try:
+            explanation = explain(report, allow_hosted=args.allow_hosted)
+        except ModelError as error:
+            parser.exit(1, f"{error}\n")
     if args.json:
-        print(json.dumps(report.to_dict(), indent=2))
+        result = report.to_dict()
+        if explanation:
+            result["model_explanation"] = explanation
+        print(json.dumps(result, indent=2))
     else:
         print(render(report))
-    if args.fail_on:
+        if explanation:
+            print(f"\nModel explanation (advisory)\n{explanation}")
+    if args.command in ("scan", "explain") and args.fail_on:
         threshold = SEVERITIES.index(args.fail_on)
         if any(SEVERITIES.index(row.severity) >= threshold for row in report.activity):
             return 1
