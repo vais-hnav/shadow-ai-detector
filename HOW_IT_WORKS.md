@@ -2,6 +2,16 @@
 
 A single event can raise two independent questions. Was the actor allowed to use the service in that workspace? Was there evidence of sensitive data in a submission? The first answer depends on policy. The second depends on the transfer record and its content evidence.
 
+## What happens during a live run
+
+The [demo](shadow_ai/demo.py) has no file or prompt arguments. It first runs the local detector over the bundled data. It sends fixed instructions and the four resulting totals to your configured model in a single Chat Completions request. The client adds your model ID and any required authorization header. A provider can retain the request under its own terms. The model cannot invoke tools or change the detector's decisions.
+
+After a complete reply, the demo records the request start time in UTC and reviews that API call separately. It checks the destination host from the request configuration and inspects the exact outgoing prompt for sensitive patterns. The host supplied no verified team or workspace. The demo knows it contacted a model, so it marks the destination as AI even when the catalog has no match. Local IP addresses and single-label hosts use an unlisted placeholder because the catalog expects DNS names.
+
+In JSON, `live_call` is a separate one-record review. Its line number and aliases are independent of the fictional batch. Only the provider type and catalog name or alias identify the destination. `model_explanation` is the model's own text. Treat it as untrusted advice. The model never scores the original evidence.
+
+A failed request returns an error without a successful report. The provider might already have received the prompt, so the client never retries automatically. Running `scan` reads the specified policy and events locally and makes no model request.
+
 ## Prepare the events
 
 Use UTF-8 JSON Lines with one object per line, no blank lines and at most 1 MiB per line including its terminator. A scan applies one policy to the whole batch. Split organizations and policy periods before scanning. Correlate duplicate observations from different systems upstream. Repeated IDs stop the scan.

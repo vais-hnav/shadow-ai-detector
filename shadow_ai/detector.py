@@ -37,6 +37,9 @@ class Observation:
             return "unassessed"
         return "no_signal"
 
+    def to_dict(self) -> dict:
+        return {**asdict(self), "assessment": self.assessment}
+
 
 @dataclass(frozen=True)
 class Report:
@@ -74,9 +77,7 @@ class Report:
             "version": 1,
             "summary": self.summary,
             "inventory": self.inventory,
-            "activity": [
-                {**asdict(row), "assessment": row.assessment} for row in self.activity
-            ],
+            "activity": [row.to_dict() for row in self.activity],
         }
 
 

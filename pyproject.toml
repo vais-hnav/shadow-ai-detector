@@ -4,11 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shadow-ai-detector"
-version = "0.1.0"
+version = "0.2.0"
 description = "Review AI tool use and sensitive submissions in organization activity logs."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/vais-hnav/shadow-ai-detector"
 
 [project.scripts]
 shadow-ai = "shadow_ai.cli:main"

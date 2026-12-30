@@ -26,17 +26,14 @@ class Command(unittest.TestCase):
         self.assertEqual(run.returncode, 2)
         self.assertFalse(run.stdout)
 
-    def test_demo_matches_a_file_scan_and_stdin(self):
-        demo = cli("demo", "--json")
-        self.assertEqual(demo.returncode, 0, demo.stderr)
+    def test_fixture_file_and_stdin_agree(self):
         args = ["--json", "--policy", POLICY, "--inspect-text"]
-        for result in [
-            cli("scan", EVENTS, *args),
-            cli("scan", "-", *args, stdin=Path(EVENTS).read_bytes()),
-        ]:
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(result.stdout, demo.stdout)
-        output = json.loads(demo.stdout)
+        result = cli("scan", EVENTS, *args)
+        piped = cli("scan", "-", *args, stdin=Path(EVENTS).read_bytes())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(piped.returncode, 0, piped.stderr)
+        self.assertEqual(result.stdout, piped.stdout)
+        output = json.loads(result.stdout)
         self.assertEqual(
             output["summary"],
             {
@@ -68,11 +65,11 @@ class Command(unittest.TestCase):
         self.assertEqual(rows[5]["flags"], [])
         self.assertEqual(rows[7]["patterns"], ["email"])
         self.assertNotIn(10, rows)
-        self.assertNotIn(b"robin@", demo.stdout)
+        self.assertNotIn(b"robin@", result.stdout)
         self.assertEqual(cli("example-policy").stdout, Path(POLICY).read_bytes())
 
     def test_human_report_and_threshold(self):
-        normal = cli("demo")
+        normal = cli("scan", EVENTS, "--policy", POLICY, "--inspect-text")
         self.assertEqual(normal.returncode, 0, normal.stderr)
         self.assertIn(b"line 3", normal.stdout)
         self.assertIn(b"workspace outside approval", normal.stdout)

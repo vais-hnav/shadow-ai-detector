@@ -1,15 +1,15 @@
-"""Command line entry point for offline reviews."""
+"""Run a live model demo or analyze exported AI activity locally."""
 
 import argparse
 import json
 import sys
-from importlib.resources import files
 from pathlib import Path
 
 from . import InputError, Observation, Policy, Report, scan_jsonl
+from ._model import ModelError
+from .demo import EXAMPLES, LiveReview, run_demo
 from .detector import SEVERITIES
 
-_EXAMPLES = files("shadow_ai").joinpath("examples")
 _REASONS = {
     "team_denied": "team outside approval",
     "workspace_denied": "workspace outside approval",
@@ -89,11 +89,6 @@ def render(report: Report, *, demo: bool = False) -> str:
 
 
 def _run(args: argparse.Namespace) -> Report:
-    if args.command == "demo":
-        with _EXAMPLES.joinpath("policy.toml").open("rb") as source:
-            policy = Policy.load(source)
-        with _EXAMPLES.joinpath("events.jsonl").open("rb") as source:
-            return scan_jsonl(source, policy, inspect_text=True)
     with args.policy.open("rb") as source:
         policy = Policy.load(source)
     if args.events == "-":
@@ -102,13 +97,37 @@ def _run(args: argparse.Namespace) -> Report:
         return scan_jsonl(source, policy, inspect_text=args.inspect_text)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        prog="shadow-ai", description="Review AI usage and exposure signals offline."
+def _render_live(review: LiveReview) -> str:
+    call = review.call
+    flags = " + ".join(_FLAGS[flag] for flag in call.flags) or "No flags"
+    return "\n".join(
+        [
+            f"Live model reply  /  {review.provider}  /  advisory",
+            review.explanation,
+            "",
+            f"Review of this API call under Oak's fictional policy  /  {call.at}",
+            f"{call.severity.upper():<9} {flags}",
+            f"          {_evidence(call)}",
+            "",
+            render(review.report, demo=True),
+        ]
     )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="shadow-ai", description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="command", required=True)
+    demo = commands.add_parser(
+        "demo",
+        allow_abbrev=False,
+        help="call a live model and review that request against the sample policy",
+        description=(
+            "Make one live model request using four fictional counts. "
+            "Configure AI_MODEL in the shell or .env. Hosted services may charge for use."
+        ),
+    )
+    demo.add_argument("--live", action="store_true", help=argparse.SUPPRESS)
     commands.add_parser("example-policy", help="print the fictional TOML policy")
-    demo = commands.add_parser("demo", help="review fictional activity with text checks")
     scan = commands.add_parser(
         "scan", allow_abbrev=False, help="review normalized JSON Lines activity"
     )
@@ -126,10 +145,16 @@ def main(argv: list[str] | None = None) -> int:
         )
     args = parser.parse_args(argv)
     if args.command == "example-policy":
-        print(_EXAMPLES.joinpath("policy.toml").read_text(encoding="utf-8"), end="")
+        print(EXAMPLES.joinpath("policy.toml").read_text(encoding="utf-8"), end="")
         return 0
     try:
+        if args.command == "demo":
+            review = run_demo()
+            print(json.dumps(review.to_dict(), indent=2) if args.json else _render_live(review))
+            return 0
         report = _run(args)
+    except ModelError as error:
+        parser.exit(1, f"Live demo failed. {error}\n")
     except InputError as error:
         parser.error(str(error))
     except OSError:
@@ -137,8 +162,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(report.to_dict(), indent=2))
     else:
-        print(render(report, demo=args.command == "demo"))
-    if args.command == "scan" and args.fail_on:
+        print(render(report))
+    if args.fail_on:
         threshold = SEVERITIES.index(args.fail_on)
         if any(SEVERITIES.index(row.severity) >= threshold for row in report.activity):
             return 1
